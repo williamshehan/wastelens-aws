@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>AWS Waste Finder Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 24px;
+            background-color: #f7f9fc;
+            color: #1f2937;
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 8px;
+        }
+
+        .header, .summary, .section, .footer {
+            background: white;
+            border: 1px solid #dbe3ee;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-grid {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .summary-card {
+            background: #f3f6fb;
+            border: 1px solid #dbe3ee;
+            border-radius: 6px;
+            padding: 16px;
+            min-width: 220px;
+        }
+
+        .check-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+            background: #fcfdff;
+        }
+
+        .finding-card {
+            border-left: 4px solid #2563eb;
+            background: #f8fbff;
+            padding: 12px;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        .muted {
+            color: #6b7280;
+        }
+
+        .savings {
+            color: #047857;
+            font-weight: bold;
+        }
+
+        .info {
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+
+        ul.notes {
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            padding: 12px;
+            background: #f9fafb;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            color: #6b7280;
+        }
+
+        .meta-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .meta-table td {
+            border: 1px solid #e5e7eb;
+            padding: 6px 8px;
+            vertical-align: top;
+        }
+
+        .label {
+            font-weight: bold;
+            width: 180px;
+            background: #f9fafb;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AWS Waste Finder Report</h1>
+        <p><strong>Business:</strong> {{ report.business_name }}</p>
+        <p><strong>Region:</strong> {{ report.region }}</p>
+        <p><strong>Mode:</strong> {% if report.demo_mode %}DEMO{% else %}LIVE{% endif %}</p>
+        <p><strong>Generated:</strong> {{ generated_at }}</p>
+    </div>
+
+    <div class="summary">
+        <h2>Summary</h2>
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="muted">Total Checks</div>
+                <div>{{ report.results | length }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="muted">Cost Savings Checks</div>
+                <div>{{ report.cost_savings_results | length }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="muted">Informational Checks</div>
+                <div>{{ report.informational_results | length }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="muted">Total Estimated Monthly Savings</div>
+                <div class="savings">${{ "%.2f"|format(report.total_estimated_savings) }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Cost Savings Findings</h2>
+
+        {% if report.cost_savings_results %}
+            {% for result in report.cost_savings_results %}
+                <div class="check-card">
+                    <h3>{{ result.title }}</h3>
+                    <p class="savings">
+                        {{ result.resource_count }} resource(s)
+                        | Estimated monthly savings: ${{ "%.2f"|format(result.estimated_monthly_savings) }}
+                    </p>
+
+                    {% if result.notes %}
+                        <ul class="notes">
+                            {% for note in result.notes %}
+                                <li>{{ note }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    {% if result.findings %}
+                        {% for finding in result.findings %}
+                            <div class="finding-card">
+                                <p><strong>Resource ID:</strong> {{ finding.resource_id }}</p>
+                                <p><strong>Name:</strong> {{ finding.resource_name }}</p>
+                                <p><strong>Type:</strong> {{ finding.resource_type }}</p>
+                                <p><strong>Region:</strong> {{ finding.region }}</p>
+                                <p><strong>Reason:</strong> {{ finding.reason }}</p>
+                                <p><strong>Recommendation:</strong> {{ finding.recommendation }}</p>
+                                <p><strong>Estimated Monthly Cost:</strong> ${{ "%.2f"|format(finding.estimated_monthly_cost) }}</p>
+
+                                {% if finding.metadata %}
+                                    <table class="meta-table">
+                                        {% for key, value in finding.metadata.items() %}
+                                            <tr>
+                                                <td class="label">{{ key }}</td>
+                                                <td>{{ value }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </table>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">No cost-saving findings in this section.</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">No cost-savings findings were identified.</div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>Informational Findings</h2>
+
+        {% if report.informational_results %}
+            {% for result in report.informational_results %}
+                <div class="check-card">
+                    <h3>{{ result.title }}</h3>
+                    <p class="info">
+                        {{ result.resource_count }} resource(s)
+                        | Estimated monthly savings: ${{ "%.2f"|format(result.estimated_monthly_savings) }}
+                    </p>
+
+                    {% if result.notes %}
+                        <ul class="notes">
+                            {% for note in result.notes %}
+                                <li>{{ note }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    {% if result.findings %}
+                        {% for finding in result.findings %}
+                            <div class="finding-card">
+                                <p><strong>Resource ID:</strong> {{ finding.resource_id }}</p>
+                                <p><strong>Name:</strong> {{ finding.resource_name }}</p>
+                                <p><strong>Type:</strong> {{ finding.resource_type }}</p>
+                                <p><strong>Region:</strong> {{ finding.region }}</p>
+                                <p><strong>Reason:</strong> {{ finding.reason }}</p>
+                                <p><strong>Recommendation:</strong> {{ finding.recommendation }}</p>
+                                <p><strong>Estimated Monthly Cost:</strong> ${{ "%.2f"|format(finding.estimated_monthly_cost) }}</p>
+
+                                {% if finding.metadata %}
+                                    <table class="meta-table">
+                                        {% for key, value in finding.metadata.items() %}
+                                            <tr>
+                                                <td class="label">{{ key }}</td>
+                                                <td>{{ value }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </table>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">No informational findings in this section.</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">No informational findings were identified.</div>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <p class="muted">
+            Disclaimer: Cost figures are estimates based on standard AWS pricing assumptions.
+            Always verify resources before deleting them.
+        </p>
+    </div>
+</body>
+</html>

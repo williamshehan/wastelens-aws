@@ -1,0 +1,24 @@
+{
+  "company_name": "Demo Company",
+  "mode": "demo",
+  "demo_dataset": "full",
+  "aws": {
+    "access_key_id": "YOUR_AWS_ACCESS_KEY_ID",
+    "secret_access_key": "YOUR_AWS_SECRET_ACCESS_KEY",
+    "region": "us-east-1"
+  },
+  "checks": {
+    "ebs_unattached": {
+      "enabled": true
+    },
+    "eip_unused": {
+      "enabled": true
+    },
+    "ec2_stopped": {
+      "enabled": true
+    }
+  },
+  "report": {
+    "output_folder": "reports"
+  }
+}

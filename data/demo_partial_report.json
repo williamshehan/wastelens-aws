@@ -1,0 +1,50 @@
+{
+  "ebs_unattached": {
+    "findings": [
+      {
+        "resource_id": "vol-0a1b2c3d4e5f00009",
+        "resource_name": "ArchiveDisk",
+        "resource_type": "EBS Volume",
+        "region": "us-east-1",
+        "reason": "Volume is unattached and still billable.",
+        "recommendation": "Delete this volume if the data is no longer needed.",
+        "estimated_monthly_cost": 16.0,
+        "metadata": {
+          "volume_type": "gp3",
+          "size_gb": 200
+        }
+      }
+    ],
+    "notes": [
+      "Savings are estimated using standard AWS pricing assumptions.",
+      "Verify each volume before deleting to avoid data loss."
+    ]
+  },
+  "eip_unused": {
+    "findings": [],
+    "notes": [
+      "No unused Elastic IPs were found in this demo dataset."
+    ]
+  },
+  "ec2_stopped": {
+    "findings": [
+      {
+        "resource_id": "i-0abc123def4560009",
+        "resource_name": "BatchWorker",
+        "resource_type": "EC2 Instance",
+        "region": "us-east-1",
+        "reason": "Instance is stopped and may still have attached storage incurring charges.",
+        "recommendation": "Review the instance and attached EBS volumes in the AWS console.",
+        "estimated_monthly_cost": 0.0,
+        "metadata": {
+          "instance_type": "t3.small",
+          "state": "stopped"
+        }
+      }
+    ],
+    "notes": [
+      "Stopped EC2 instances are informational only.",
+      "Stopped instances may still incur EBS storage charges."
+    ]
+  }
+}

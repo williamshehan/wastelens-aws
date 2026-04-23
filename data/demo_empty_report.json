@@ -1,0 +1,20 @@
+{
+  "ebs_unattached": {
+    "findings": [],
+    "notes": [
+      "No unattached EBS volumes were found in this demo dataset."
+    ]
+  },
+  "eip_unused": {
+    "findings": [],
+    "notes": [
+      "No unused Elastic IPs were found in this demo dataset."
+    ]
+  },
+  "ec2_stopped": {
+    "findings": [],
+    "notes": [
+      "No stopped EC2 instances were found in this demo dataset."
+    ]
+  }
+}
